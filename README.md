@@ -17,6 +17,19 @@ gem install ruby-skill-bench
 
 With Bundler, add `gem 'ruby-skill-bench'` to your `Gemfile` and put `bundle exec` before each command below.
 
+## Terms
+
+- **Skill**: a `SKILL.md` file of instructions for an AI coding agent, kept under `skills/<name>/`.
+- **Eval**: a directory, normally `evals/<name>/`, holding the task both runs receive (`task.md`) and what the judge scores (`criteria.json`).
+- **Baseline run**: the agent does the eval's task without the skill.
+- **Context run**: the agent does the same task with the skill loaded.
+- **Dimension**: one scored aspect of the result in `criteria.json`, with a `max_score` weight; the weights add up to 100.
+- **Delta**: the context score minus the baseline score, per dimension and in total.
+- **Verdict**: PASS when the context score reaches the pass threshold and the delta reaches the minimum delta, FAIL otherwise.
+- **Pack**: a named set of skills found through the `agent-mcp-runtime` registry with `--pack`, instead of under `skills/`.
+
+Two similar names are not the context run: the `context` field of `criteria.json` is one line telling the judge what the eval measures, and the `context_mode` setting in an eval's `metadata.json` controls which extra files are inlined into the prompts.
+
 ## Quickstart
 
 ### 1. Try it offline

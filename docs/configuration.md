@@ -65,7 +65,7 @@ Inside `config`:
 | `location`, `project_id` | Gemini. Bedrock uses `location` as its region. |
 | `allow_insecure_base_url` | Permits `http://` to a host other than localhost. |
 
-SkillBench ignores keys it does not know. In particular, `model` at the top level has no effect; put it under `config`. There is no setting for temperature or HTTP timeouts.
+SkillBench warns on stderr about unknown keys at the top level or inside `config` in the project and home files. The warning names the file and key (not the value) and suggests a similar known key when possible. Unknown keys are still ignored, and the warning does not change the command's exit code. In particular, `model` at the top level has no effect; put it under `config`. The user-defined names under `providers`, `skill_sources` and `command_argument_constraints` are not checked for unknown keys. There is no setting for temperature or HTTP timeouts.
 
 ## Precedence
 

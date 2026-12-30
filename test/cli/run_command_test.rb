@@ -10,6 +10,8 @@ module SkillBench
         @tmp_dir = Dir.mktmpdir('cli_run_test')
         @original_dir = Dir.pwd
         Dir.chdir(@tmp_dir)
+        # Keep the developer's ~/skill-bench.json out of the config these tests load.
+        Dir.stubs(:home).returns(File.join(@tmp_dir, 'home'))
 
         FileUtils.mkdir_p('evals/test-eval')
         File.write('evals/test-eval/task.md', 'Test task')

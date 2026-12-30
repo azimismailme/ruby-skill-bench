@@ -127,6 +127,7 @@ Do not put them under `providers.<name>`. Only `request_path`, `allow_insecure_b
 Rules for a base URL:
 
 - It must be an absolute `http` or `https` URL.
+- An empty or blank `base_url` or `request_path` counts as unset.
 - With a key, `http` is allowed only for localhost, unless you set `allow_insecure_base_url` to `true`. The check does not cover a full URL in `request_path`, so use `https` there.
 - Give the host only. A path such as `/v1` in `base_url` is dropped. To use another path, set `request_path`.
 - Azure ignores `base_url` and `request_path`. It builds its address from `endpoint`, and its path from the model and `api_version`.

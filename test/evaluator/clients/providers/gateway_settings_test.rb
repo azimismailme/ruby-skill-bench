@@ -65,6 +65,14 @@ module SkillBench
         assert_request_to('http://localhost:11434/v1/chat/completions', :ollama)
       end
 
+      def test_blank_settings_count_as_unset
+        ['', '  '].each do |blank|
+          assert_request_to("https://aiplatform.googleapis.com#{DEFAULT_PATHS[:gemini]}", :gemini, base_url: blank, request_path: blank)
+          assert_request_to('http://localhost:11434/v1/chat/completions', :ollama, base_url: blank, request_path: blank)
+          assert_request_to('https://api.openai.com/v1/chat/completions', :openai, base_url: blank, request_path: blank)
+        end
+      end
+
       def test_gemini_refuses_to_send_a_key_over_http
         insecure = { api_key: 'key', base_url: 'http://gateway.example.com' }
 

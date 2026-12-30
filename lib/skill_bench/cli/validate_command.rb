@@ -3,6 +3,7 @@
 require 'json'
 require 'optparse'
 require_relative '../config/json_file'
+require_relative '../config/unknown_keys'
 require_relative 'retiring_model_warning'
 
 module SkillBench
@@ -120,6 +121,7 @@ module SkillBench
       def validate_config_shape(path, data)
         return fail_result('config', "#{path} must contain a JSON object") unless data.is_a?(Hash)
 
+        SkillBench::Config::UnknownKeys.call(path, data)
         errors = config_shape_errors(data)
         return fail_result('config', errors.join('; ')) if errors.any?
 

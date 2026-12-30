@@ -227,6 +227,40 @@ module SkillBench
         assert_equal 0, exit_code
       end
 
+      def test_unknown_keys_are_reported_once_by_cli_without_changing_stdout_or_exit_code
+        write_config(provider: 'mock', config: {})
+        expected_stdout, = capture_io { assert_equal 0, CLI.call(['validate']) }
+
+        write_config(provider: 'mock', max_exection_time: 5, config: { modle: 'sk-test-unknown-value' })
+        stdout, stderr = capture_io { assert_equal 0, CLI.call(['validate']) }
+
+        assert_equal expected_stdout, stdout
+        assert_equal 2, stderr.lines.size
+        assert_match(/skill-bench\.json.*max_exection_time.*max_execution_time/, stderr)
+        assert_match(/skill-bench\.json.*config\.modle.*config\.model/, stderr)
+        refute_includes stderr, 'sk-test-unknown-value'
+      end
+
+      def test_explicit_config_reports_unknown_keys_too
+        File.write('custom.json', { provider: 'mock', model: 'sk-test-ignored', config: { modle: true } }.to_json)
+        _, stderr = capture_io { assert_equal 0, ValidateCommand.call(['--config', 'custom.json']) }
+
+        assert_equal 2, stderr.lines.size
+        assert_match(/custom\.json.*unknown key "model".*under config/, stderr)
+        assert_match(/custom\.json.*config\.modle.*config\.model/, stderr)
+        refute_includes stderr, 'sk-test-ignored'
+      end
+
+      def test_compare_and_eval_generate_dispatcher_report_unknown_keys
+        write_config(provider: 'mock', max_exection_time: 5, config: { modle: true })
+        [%w[compare --help], %w[eval generate --help]].each do |args|
+          _, stderr = capture_io { CLI.call(args) }
+
+          assert_equal 1, stderr.lines.grep(/max_exection_time.*max_execution_time/).size
+          assert_equal 1, stderr.lines.grep(/config\.modle.*config\.model/).size
+        end
+      end
+
       private
 
       def capture_stdout

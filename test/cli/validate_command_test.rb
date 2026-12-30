@@ -20,6 +20,7 @@ module SkillBench
         ENV_KEYS.each { |key| ENV.delete(key) }
         # Isolate from global Config / home skill-bench.json so provider-key
         # checks only see this test's skill-bench.json (and ENV above).
+        Dir.stubs(:home).returns(File.join(@tmp_dir, 'home'))
         SkillBench::Config.reset
       end
 

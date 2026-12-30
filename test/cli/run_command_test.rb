@@ -10,6 +10,8 @@ module SkillBench
         @tmp_dir = Dir.mktmpdir('cli_run_test')
         @original_dir = Dir.pwd
         Dir.chdir(@tmp_dir)
+        # Keep the developer's ~/skill-bench.json out of the config these tests load.
+        Dir.stubs(:home).returns(File.join(@tmp_dir, 'home'))
 
         FileUtils.mkdir_p('evals/test-eval')
         File.write('evals/test-eval/task.md', 'Test task')
@@ -198,6 +200,21 @@ module SkillBench
       ensure
         ENV['SKILL_BENCH_CACHE'] = original
         Services::ResponseCache.clear
+      end
+
+      def test_unknown_keys_warn_without_changing_run_stdout_or_exit_code
+        args = -> { ['run', 'test-eval', '--skill=test-skill', '--format=json'] }
+        expected_stdout, = capture_io { assert_equal 0, CLI.call(args.call) }
+        FileUtils.rm_f(TrendTracker::DEFAULT_HISTORY_FILE)
+
+        File.write('skill-bench.json', { provider: 'mock', max_execution_time: 30, max_exection_time: 5, config: { modle: 'sk-test-unused' } }.to_json)
+        stdout, stderr = capture_io { assert_equal 0, CLI.call(args.call) }
+
+        assert_equal expected_stdout, stdout
+        assert_equal 2, stderr.lines.size
+        assert_match(/skill-bench\.json.*max_exection_time.*max_execution_time/, stderr)
+        assert_match(/skill-bench\.json.*config\.modle.*config\.model/, stderr)
+        refute_includes stderr, 'sk-test-unused'
       end
 
       private

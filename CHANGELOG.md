@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The README defines skill, eval, baseline run, context run, dimension, delta, verdict and pack before the Quickstart, and says that the `context` field of `criteria.json` and the `context_mode` setting are not the context run. (#230)
+
+### Changed
+- Warn on stderr about unknown top-level and config keys in skill-bench.json, including the home file; suggest similar known keys and never print their values. Unknown keys remain ignored and exit codes are unchanged.
+
 ### Fixed
 - Gemini now uses `base_url` and `request_path` from `config`, and Ollama uses `request_path`. Before, they were ignored without a warning, so requests meant for a gateway went straight to Google, with the key. (#219)
 

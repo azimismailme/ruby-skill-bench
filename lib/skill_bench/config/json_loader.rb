@@ -3,6 +3,7 @@
 require 'json'
 require_relative 'command_settings'
 require_relative 'json_file'
+require_relative 'unknown_keys'
 
 module SkillBench
   class Config
@@ -31,8 +32,9 @@ module SkillBench
         data = JsonFile.read(@path)
         return warn_invalid_config unless data.is_a?(Hash)
 
+        UnknownKeys.call(@path, data)
         warn_command_settings(data)
-        success_data = data.slice(:current_llm_provider, :max_execution_time, :allowed_commands, :allow_host_execution, :command_argument_constraints, :skill_sources).compact
+        success_data = data.slice(*UnknownKeys::SCALAR_KEYS).compact
         success_data[:current_llm_provider] ||= data[:provider] if data.key?(:provider)
         success(success_data.merge(providers: with_config_model(normalized_providers(data[:providers]), data)))
       rescue JSON::ParserError => e
